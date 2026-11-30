@@ -445,10 +445,12 @@ local APP_SETTINGS = {
   -- Ghostty font-thicken turns on macOS font smoothing; Rex has no thicken strength
   { "terminal.advanced_fonts.smoothing", true },
   -- Cursor as ghostty.conf: a plain, steady block (its colour comes from themes/ecs). Programs
-  -- may still change the shape, so Vim keeps its insert-mode bar; no trail shader
+  -- may still change the shape, so Vim keeps its insert-mode bar. Unlike Ghostty, a Warp trail
+  -- shader; "shaders" switches the trail on and must come before "shader", which picks the effect
   { "terminal.cursor.style", "block" },
   { "terminal.cursor.blink", "off" },
-  { "terminal.cursor.shaders", false },
+  { "terminal.cursor.shaders", true },
+  { "terminal.cursor.shader", "warp" },
   -- Keep the hand-tuned ecs colours exact: no contrast adjustment, no mapping of truecolor to
   -- the nearest theme colour, and sRGB rather than Display P3, as Ghostty
   { "terminal.colors.contrast", false },
