@@ -25,6 +25,23 @@ local function locate(session_id, block_id)
   return active, nil
 end
 
+-- The window's floating layers that hold blocks, in creation order: layer IDs are UUIDv7, so
+-- sorting them by ID numbers the panes stably, while the stack order in win.layers changes on
+-- every raise
+local function floats(win)
+  local list = {}
+  for _, l in ipairs(win and win.layers or {}) do
+    if l.kind == "floating" and #(l.blocks or {}) > 0 then list[#list + 1] = l end
+  end
+  table.sort(list, function(a, b) return a.layer_id < b.layer_id end)
+  return list
+end
+
+local function set_layer(ctx, layer, state, focus)
+  rex.call("session.set_layer_state",
+    { session_id = ctx.session_id, layer_id = layer.layer_id, state = state, focus = focus })
+end
+
 -- Show/hide toggle (tmux display-popup): minimize the focused floating pane; otherwise raise and
 -- focus the frontmost floating pane, minimized or not; with none in the window, open one
 rex.action{
@@ -199,8 +216,8 @@ rex.bind(P .. "m", "pane.move_to_tab")
 rex.bind(P .. "shift+t", "pane.rename")          -- tmux select-pane -T
 
 -- Floating panes: `f` shows/hides one (float_toggle, top of file; a hidden pane keeps running),
--- `F` always opens another, `M` hides them all. `o` cycles through them; h/j/k/l do not reach
--- them
+-- `F` always opens another, `M` hides them all, `y` enters float mode (below) to handle them one
+-- by one. `o` cycles through the visible ones; h/j/k/l do not reach them
 rex.bind(P .. "f", "float_toggle")
 rex.bind(P .. "shift+f", "pane.new_floating")
 rex.bind(P .. "shift+m", "pane.minimize_all_floating")
@@ -246,6 +263,92 @@ for key, dir in pairs(focus) do
   rex.bind("move/" .. key, "float_place", { direction = dir, amount = 5 })
 end
 rex.bind("move/escape", "client.mode.exit")
+
+-- Float mode actions. Floating panes are numbered 1, 2, ... per window in creation order (see
+-- floats at the top of file); raising one never renumbers them
+
+-- Pane `index`: show and focus it when hidden or unfocused, hide it when it has focus
+rex.action{
+  name = "float_select",
+  title = "Show/Hide Floating Pane N",
+  category = "Pane",
+  run = function(ctx, args)
+    local win, cur = locate(ctx.session_id, ctx.block_id)
+    local layer = floats(win)[args.index or 1]
+    if not layer then return end
+    if layer.state ~= "minimized" and cur and cur.layer_id == layer.layer_id then
+      set_layer(ctx, layer, "minimized")
+    else
+      set_layer(ctx, layer, "normal", true)
+    end
+  end,
+}
+
+-- Focus the next (`step` 1) or previous (-1) floating pane, wrapping around and showing it if
+-- hidden; the pane left behind stays as it is. From a tiled pane, 1 starts at the first and -1
+-- at the last
+rex.action{
+  name = "float_cycle",
+  title = "Cycle Floating Panes",
+  category = "Pane",
+  repeats = true,
+  run = function(ctx, args)
+    local win, cur = locate(ctx.session_id, ctx.block_id)
+    local list = floats(win)
+    if #list == 0 then return end
+    local step = args.step or 1
+    local pos = step > 0 and 0 or #list + 1
+    for i, l in ipairs(list) do
+      if cur and l.layer_id == cur.layer_id then pos = i end
+    end
+    set_layer(ctx, list[(pos + step - 1) % #list + 1], "normal", true)
+  end,
+}
+
+-- Show every hidden floating pane in the window, leaving focus where it is
+rex.action{
+  name = "float_show_all",
+  title = "Show All Floating Panes",
+  category = "Pane",
+  run = function(ctx)
+    local win = locate(ctx.session_id, ctx.block_id)
+    for _, l in ipairs(floats(win)) do
+      if l.state == "minimized" then set_layer(ctx, l, "normal") end
+    end
+  end,
+}
+
+-- Close the focused floating pane with everything in it; a tiled pane is left alone, so a stray
+-- `x` in float mode cannot close the shell underneath
+rex.action{
+  name = "float_close",
+  title = "Close Floating Pane",
+  category = "Pane",
+  run = function(ctx)
+    local _, layer = locate(ctx.session_id, ctx.block_id)
+    if not (layer and layer.kind == "floating") then return end
+    rex.call("session.close_layer", { session_id = ctx.session_id, layer_id = layer.layer_id })
+  end,
+}
+
+-- Float mode (as zellij.kdl's `y`): 1-9 show/hide pane N, j/k cycle through them, m hides the
+-- focused one, M hides all, a shows all, x closes the focused one, Escape/Enter/^M/q leave.
+-- Exclusive, like resize mode
+rex.mode("float", { exclusive = true })
+rex.bind(P .. "y", "client.mode.enter", { name = "float" })
+for i = 1, 9 do
+  rex.bind("float/" .. i, "float_select", { index = i })
+end
+rex.bind("float/j", "float_cycle", { step = 1 })
+rex.bind("float/k", "float_cycle", { step = -1 })
+rex.bind("float/m", "pane.minimize_floating")
+rex.bind("float/shift+m", "pane.minimize_all_floating")
+rex.bind("float/a", "float_show_all")
+rex.bind("float/x", "float_close")
+rex.bind("float/escape", "client.mode.exit")
+rex.bind("float/enter", "client.mode.exit")
+rex.bind("float/q", "client.mode.exit")
+rex.bind("float/ctrl+m", "client.mode.exit")
 
 -- Sessions (stock `s` chooser and `$` rename)
 rex.bind(P .. "s", "session.switch")
