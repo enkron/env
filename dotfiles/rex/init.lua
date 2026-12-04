@@ -331,11 +331,12 @@ rex.action{
   end,
 }
 
--- Float mode (as zellij.kdl's `y`): 1-9 show/hide pane N, j/k cycle through them, m hides the
--- focused one, M hides all, a shows all, x closes the focused one, Escape/Enter/^M/q leave.
--- Exclusive, like resize mode
+-- Float mode (as zellij.kdl's `y`): f opens another floating pane (as prefix `F`), 1-9 show/hide
+-- pane N, j/k cycle through them, m hides the focused one, M hides all, a shows all, x closes the
+-- focused one, Escape/Enter/^M/q leave. Exclusive, like resize mode
 rex.mode("float", { exclusive = true })
 rex.bind(P .. "y", "client.mode.enter", { name = "float" })
+rex.bind("float/f", "pane.new_floating")
 for i = 1, 9 do
   rex.bind("float/" .. i, "float_select", { index = i })
 end
