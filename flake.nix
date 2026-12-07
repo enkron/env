@@ -103,6 +103,10 @@
                   w3m
                   yq-go
                   zoxide
+                ]
+                ++ stable.lib.optionals stable.stdenv.hostPlatform.isDarwin [
+                  # Offline Dictionary.app lookups (see pkgs/define)
+                  (stable.callPackage ./pkgs/define { })
                 ];
                 # System/process monitoring & benchmarking
                 monitoring = [
