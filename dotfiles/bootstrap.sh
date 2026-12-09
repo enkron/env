@@ -91,7 +91,7 @@ if [ "$(uname -s)" = 'Darwin' ]; then
     log info "Linking zshrc"
     ln -sf "${REPOS_HOME}/env/dotfiles/Darwin/zshrc" "${HOME}/.zshrc"
 
-    # Emacs-style control keys (^M, ^I, ^[, ^W, ^U) in native text fields. Copied, not linked:
+    # Emacs-style keys (^M, ^I, ^[, ^W, ^U, M-f, M-b) in native text fields. Copied, not linked:
     # AppKit ignores a symlinked DefaultKeyBinding.dict, so re-run this after editing it. The rm
     # drops an old symlink, which cp would otherwise follow back onto the repo file
     log info "Installing Cocoa key bindings"
