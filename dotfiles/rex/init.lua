@@ -146,9 +146,19 @@ for key, dir in pairs(focus) do
 end
 rex.bind(P .. "o", "pane.focus_next")
 
--- tmux `;` last-pane. Rex has no in-tab last pane; navigate.back walks a jump list of panes
--- across tabs and sessions, so it also returns to a pane in another tab
-rex.bind(P .. ";", "client.navigate.back")
+-- tmux `;` last-pane. client.navigate.back walks one jump list across tabs and sessions, going
+-- further back on each press; the focus history limited to this tab steps back one focus change,
+-- so pressing again returns, as last-pane toggles. Nothing happens in a tab with no earlier pane
+rex.action{
+  name = "last_pane",
+  title = "Last Pane",
+  category = "Pane",
+  run = function(ctx)
+    local win = locate(ctx.session_id, ctx.block_id)
+    if win then rex.call("focus_history.reverse", { window_id = win.window_id }) end
+  end,
+}
+rex.bind(P .. ";", "last_pane")
 
 -- One-shot resize (tmux C-h/j/k/l); `amount` units are undocumented, values mirror tmux.conf.
 -- pane_resize (top of file) also handles floating panes
