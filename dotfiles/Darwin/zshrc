@@ -137,6 +137,15 @@ if command -v terraform >/dev/null 2>&1; then
     complete -o nospace -C "$(command -v terraform)" terraform
 fi
 
+# Rex: the multiplexer by Superlogical
+# https://www.superlogical.com/rex/docs
+# The binary ships inside Rex Server.app rather than Nix, so the profile's site-functions has no
+# `_rex`, and Rex puts it on PATH only in its own shells. The generated script defers to
+# `rex __complete`, so it always matches the running binary.
+if command -v rex >/dev/null 2>&1; then
+    . <(rex completion zsh)
+fi
+
 # Aliases
 # Prefer Podman over Docker in this environment. Docker is largely deprecated here and typically
 # requires root/VM on macOS; use rootless Podman instead.
