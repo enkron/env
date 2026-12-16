@@ -85,6 +85,9 @@ nmap <leader>f :g/./ normal gqq<CR><ESC> :nohlsearch<CR>``
 
 # most of the Linux terminals sends the escape by default when pressing alt/meta+normal_mode_key
 imap <M-h> <ESC>
+imap <M-j> <ESC>
+imap <M-k> <ESC>
+imap <M-l> <ESC>
 
 # map Left to Ctrl+b in cmd mode to have behaviour like in terminal
 cnoremap <C-b> <Left>
