@@ -14,7 +14,9 @@
 image-mode = "kitty"
 
 [buffer]
-images = true
+# Images off: pages read as text. [display] above still holds the image
+# protocol, so flipping this back to true is the only change needed.
+images = false
 # Drop author backgrounds so everything renders on the terminal default;
 # display.minimum-contrast then keeps the text readable.
 #
