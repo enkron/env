@@ -160,6 +160,7 @@
                   kubectl136.kubectl
                   kubernetes-helm
                   kustomize
+                  ssm-session-manager-plugin
                   tailcat
                   talosctl
                   terraform
