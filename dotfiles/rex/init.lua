@@ -430,13 +430,12 @@ rex.bind(P .. "shift+/", "list_keys")
 -- only with Remote Control on (Settings > General). Settings left out stay at the app's default
 -- or as set in Settings; `rex actions -C <client>` lists them all.
 -- Not pinned: the themes (ecs_theme below imports and selects the dark one), and settings
--- whose stored value has no unambiguous action value (active border opacity, interface style,
--- tab icon tint, inactive window fade)
+-- whose stored value has no unambiguous action value (active border opacity, interface style)
 local APP_SETTINGS = {
   -- Interface
   { "interface.toolbar.layout", "left" },                -- vertical tabs in a left sidebar
   { "interface.toolbar.auto_hide_toolbar", "always_show" },
-  { "interface.appearance.glass", false },
+  { "interface.tabs.color", "never" },
   { "interface.panes.density", "comfortable" },
   -- tmux pane-border-status top-floating: Rex headers cover every pane, so on hover only; a
   -- header shows when the pointer reaches the pane's top corners
@@ -444,7 +443,7 @@ local APP_SETTINGS = {
   -- tmux pane-active-border-style fg=#3972a8: the theme's blue
   { "interface.active_panes.active_border", true },
   { "interface.active_panes.active_border_color", "blue" },
-  { "interface.active_panes.fade", "both" },             -- dim inactive panes
+  -- Inactive panes dim by default: content and surface opacity both start at 70%
   { "interface.splits_focus.autobalance", false },
   { "interface.splits_focus.focus_follows_mouse", true },
   { "interface.animation.style", "natural" },
@@ -482,6 +481,14 @@ local APP_SETTINGS = {
   { "developer.experimental.new_quick_switcher", true },
 }
 
+-- Settings with no client.setting.* action as of Rex 1.0.1, written straight to the app's macOS
+-- preferences. The keys are undocumented and probably read only when Rex starts; move them to
+-- APP_SETTINGS once `rex actions` lists them
+local APP_DEFAULTS = {
+  { "Workspace.terminalSmoothCursorMovement", true },    -- glide between cells
+  { "Workspace.terminalCursorRounded", false },
+}
+
 rex.action{
   name = "app_settings",
   title = "Apply App Settings",
@@ -489,6 +496,13 @@ rex.action{
   run = function()
     for _, s in ipairs(APP_SETTINGS) do
       rex.client.queue("client.setting." .. s[1], { value = s[2] })
+    end
+    for _, d in ipairs(APP_DEFAULTS) do
+      local res, err = rex.exec({ "/usr/bin/defaults", "write", "com.superlogical.rex", d[1],
+        "-bool", tostring(d[2]) })
+      if not (res and res.ok) then
+        rex.log("error", "app_settings: " .. d[1] .. ": " .. (err or res.stderr or "failed"))
+      end
     end
   end,
 }
