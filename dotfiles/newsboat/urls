@@ -61,6 +61,7 @@ https://lilianweng.github.io/index.xml                        "ai" "llm" "resear
 https://karpathy.bearblog.dev/feed/                           "ai" "llm"
 https://deepmind.google/blog/rss.xml                          "ai" "vendor"
 https://huggingface.co/blog/feed.xml                          "ai" "llm" "open-models"
+https://borischerny.com/feed                                  "ai" "llm" "engineering"
 
 # Neuroscience
 https://www.nature.com/neuro.rss                              "neuroscience" "journal"
