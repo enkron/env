@@ -377,16 +377,21 @@ rex.bind(P .. "/", "client.find.open")
 -- copy-mode-vi does: vi motions, v/V/ctrl+v select, y yanks, / and ? search, f/t find
 rex.bind(P .. "[BracketLeft]", "pane.copy_mode.enter")
 
--- Scroll mode on `{`, kept for what copy mode lacks: `[`/`]` jump between shell prompts,
--- ctrl+u/d and PageUp/PageDown page through scrollback, `/` searches, n/N step through matches,
--- Escape/Enter/^M/q leave. Exclusive, like resize mode
+-- Scroll mode on `{`, kept for what copy mode lacks: `[`/`]` jump between shell prompts. As in
+-- vim, j/k scroll by line, ctrl+u/d by half a page, g/G go to the top/bottom, `/` searches and
+-- n/N step through matches; PageUp/PageDown take a full page. Escape/Enter/^M/q leave.
+-- Exclusive, like resize mode
 rex.mode("scroll", { exclusive = true })
 rex.bind(P .. "shift+[BracketLeft]", "client.mode.enter", { name = "scroll" })
 
 rex.bind("scroll/[BracketLeft]", "client.prompt.previous")
 rex.bind("scroll/[BracketRight]", "client.prompt.next")
-rex.bind("scroll/ctrl+u", "client.scroll.page_up")
-rex.bind("scroll/ctrl+d", "client.scroll.page_down")
+rex.bind("scroll/k", "client.scroll.lines", { count = -1 })
+rex.bind("scroll/j", "client.scroll.lines", { count = 1 })
+rex.bind("scroll/ctrl+u", "client.scroll.pages", { count = -0.5 })
+rex.bind("scroll/ctrl+d", "client.scroll.pages", { count = 0.5 })
+rex.bind("scroll/g", "client.scroll.top")
+rex.bind("scroll/shift+g", "client.scroll.bottom")
 rex.bind("scroll/pageup", "client.scroll.page_up")
 rex.bind("scroll/pagedown", "client.scroll.page_down")
 rex.bind("scroll//", "client.find.open")
