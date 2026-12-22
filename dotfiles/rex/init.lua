@@ -402,6 +402,15 @@ rex.bind("scroll/enter", "client.mode.exit")
 rex.bind("scroll/q", "client.mode.exit")
 rex.bind("scroll/ctrl+m", "client.mode.exit")
 
+-- Move the highlight in the app's own lists: the session switcher, command palette and activity
+-- list. Rex turns these modes on only while the list is open (1.0.1 and later)
+for _, list in ipairs({ "switcher", "palette", "activity" }) do
+  rex.bind(list .. "/ctrl+n", "client.list.next")
+  rex.bind(list .. "/ctrl+p", "client.list.previous")
+  rex.bind(list .. "/ctrl+j", "client.list.next")
+  rex.bind(list .. "/ctrl+k", "client.list.previous")
+end
+
 -- Reload configuration file (tmux `R`)
 rex.bind(P .. "shift+r", "client.config.reload")
 
