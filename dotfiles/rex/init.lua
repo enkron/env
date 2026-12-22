@@ -417,8 +417,11 @@ rex.bind(P .. "shift+r", "client.config.reload")
 -- Command palette (tmux `:` command-prompt): every action, including the ones defined here
 rex.bind(P .. "shift+;", "client.palette.toggle")
 
--- List keys (tmux `?` list-keys): `rex keymap` in a floating pane, closed by quitting less. It
--- shows this file's bindings and modes, not the app's built-in cmd+... shortcuts
+-- List keys (tmux `?` list-keys): the app's panel of the keys that can follow the prefix
+rex.bind(P .. "shift+/", "client.key_hints.show")
+
+-- The full list, modes included, from the command palette: `rex keymap` in a floating pane, closed
+-- by quitting less. It shows this file's bindings, not the app's built-in cmd+... shortcuts
 rex.action{
   name = "list_keys",
   title = "List Key Bindings",
@@ -436,7 +439,6 @@ rex.action{
     })
   end,
 }
-rex.bind(P .. "shift+/", "list_keys")
 
 -- App settings. Rex keeps them in the app, not in this file, and each client.setting.* action
 -- sets one, so this action pins them: run "Apply App Settings" from the command palette
@@ -481,7 +483,7 @@ local APP_SETTINGS = {
   { "terminal.colors.palette", false },
   { "terminal.colors.display_p3", false },
   { "terminal.keyboard.option", "sends_alt" },          -- Option is Meta, as in Ghostty
-  -- Which-key popup after the prefix, beside prefix+? (list_keys)
+  -- Which-key popup after the prefix; prefix+? opens the full panel at once
   { "terminal.keyboard.sequence_hints", true },
   { "terminal.scrolling.smooth", true },
   -- tmux copy-pipe on mouse selection
