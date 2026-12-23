@@ -62,6 +62,7 @@ https://karpathy.bearblog.dev/feed/                           "ai" "llm"
 https://deepmind.google/blog/rss.xml                          "ai" "vendor"
 https://huggingface.co/blog/feed.xml                          "ai" "llm" "open-models"
 https://borischerny.com/feed                                  "ai" "llm" "engineering"
+https://transformer-circuits.pub/feed.xml                     "ai" "llm" "research"
 
 # Neuroscience
 https://www.nature.com/neuro.rss                              "neuroscience" "journal"
