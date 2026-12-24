@@ -126,6 +126,8 @@ rex.bind(P .. "shift+l", "pane.split", { direction = "right" })
 rex.bind(P .. "c", "client.tab.new")
 rex.bind(P .. "n", "client.tab.next")
 rex.bind(P .. "p", "client.tab.previous")
+-- `t` renames the tab and `T` (below) the pane; `,` is the tmux key for the same
+rex.bind(P .. "t", "client.tab.rename")
 rex.bind(P .. ",", "client.tab.rename")
 for i = 1, 9 do
   rex.bind(P .. i, "client.tab.goto", { index = i })
